@@ -4,7 +4,7 @@
 # Inside an interactive kitty window it uses kitty's ssh kitten, as before.
 if ! command -v az-vm >/dev/null 2>&1; then
   echo "az-ssh: az-vm not found; install it:" >&2
-  echo "  uv tool install azure-vm-tools --index https://pypi.enveda.io/simple/" >&2
+  echo "  uv tool install azure-vm-tools --index-url https://pypi.enveda.io/simple/" >&2
   exit 127
 fi
 if [ -z "${AZ_VM_SSH_PROGRAM:-}" ] && [ -n "${KITTY_WINDOW_ID:-}" ] && [ -t 0 ] && command -v kitty >/dev/null 2>&1; then

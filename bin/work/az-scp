@@ -3,7 +3,7 @@
 # `az-vm scp` from enveda/azure-vm-tools.
 if ! command -v az-vm >/dev/null 2>&1; then
   echo "az-scp: az-vm not found; install it:" >&2
-  echo "  uv tool install azure-vm-tools --index https://pypi.enveda.io/simple/" >&2
+  echo "  uv tool install azure-vm-tools --index-url https://pypi.enveda.io/simple/" >&2
   exit 127
 fi
 exec az-vm scp "$@"

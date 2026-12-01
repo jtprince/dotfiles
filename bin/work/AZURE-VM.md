@@ -5,7 +5,7 @@ command in [enveda/azure-vm-tools](https://github.com/enveda/azure-vm-tools). It
 covers installation, daily use and troubleshooting. Install it with:
 
 ```sh
-uv tool install azure-vm-tools --index https://pypi.enveda.io/simple/
+uv tool install azure-vm-tools --index-url https://pypi.enveda.io/simple/
 az extension add --name ssh
 az login
 ```
