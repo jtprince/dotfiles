@@ -196,7 +196,8 @@
     "enveda-setup@enveda-ai-plugin-marketplace": true,
     "enveda-ui-ux@enveda-ai-plugin-marketplace": true,
     "enveda-vibe-coding@enveda-ai-plugin-marketplace": true,
-    "frontend-design@claude-plugins-official": true
+    "frontend-design@claude-plugins-official": true,
+    "enveda-autoresearch@enveda-ai-plugin-marketplace": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
