@@ -198,7 +198,8 @@
     "enveda-vibe-coding@enveda-ai-plugin-marketplace": true,
     "frontend-design@claude-plugins-official": true,
     "enveda-autoresearch@enveda-ai-plugin-marketplace": true,
-    "enveda-azure-vm@enveda-ai-plugin-marketplace": true
+    "enveda-azure-vm@enveda-ai-plugin-marketplace": false,
+    "enveda-azure-vm@enveda-dev": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -217,6 +218,12 @@
       "source": {
         "source": "directory",
         "path": "/Users/johnprince/projects/peptidomics-ai-plugin-marketplace"
+      }
+    },
+    "enveda-dev": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/johnprince/.claude/local-marketplaces/enveda-dev"
       }
     }
   },

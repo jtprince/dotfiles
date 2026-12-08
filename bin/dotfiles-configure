@@ -115,6 +115,7 @@ CONFIG_MAC = [
     "mac/karabiner",
     "mac/osascript",
     "mac/uv",
+    "mac/az-vm",
 ]
 
 CONFIG_LINUX = [
