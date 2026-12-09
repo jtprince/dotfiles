@@ -199,7 +199,8 @@
     "frontend-design@claude-plugins-official": true,
     "enveda-autoresearch@enveda-ai-plugin-marketplace": true,
     "enveda-azure-vm@enveda-ai-plugin-marketplace": false,
-    "enveda-azure-vm@enveda-dev": true
+    "enveda-azure-vm@enveda-dev": true,
+    "slackcli@slackcli": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -224,6 +225,12 @@
       "source": {
         "source": "directory",
         "path": "/Users/johnprince/.claude/local-marketplaces/enveda-dev"
+      }
+    },
+    "slackcli": {
+      "source": {
+        "source": "github",
+        "repo": "shaharia-lab/slackcli"
       }
     }
   },
