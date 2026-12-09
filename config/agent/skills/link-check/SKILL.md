@@ -5,20 +5,21 @@ description: >
   the target actually contains the referenced content (anchor, quote, section),
   and that content supports the surrounding claim. Use when the user says
   "check my links", "verify links", "are these links still valid", "/link-check",
-  or before publishing docs/READMEs/PRs.
+  or asks to check links before publishing docs, READMEs or PRs.
 ---
 
 # link-check
 
-Verify links are **valid**, not just alive. Three levels, all required:
+Verify that links are valid, not only alive. Check three levels:
 
-1. **LIVE** — URL resolves, returns 200 (follow redirects).
-2. **CONTENT** — the page actually contains what was cited: the `#fragment`
+1. Live: URL resolves, returns 200 (follow redirects).
+2. Content: the page actually contains what was cited: the `#fragment`
    anchor exists, the quoted text is present, the named section/heading is there.
-3. **CLAIM** — that content actually *supports the assertion* the link backs in
+3. Claim: that content actually *supports the assertion* the link backs in
    the surrounding sentence. A live page that says the opposite is a failure.
 
-Liveness alone is not validity. Always reach level 3.
+A live page that does not support the claim is still a broken citation, so every link is checked
+through level 3.
 
 ## Procedure
 
@@ -48,10 +49,11 @@ then verify survivors at level 2–3 below. Skip it for single files / small set
 
 ### 3. Per-link verification (core)
 `WebFetch` each unique URL. For each, decide:
-- **live**: ✅ 200 / ⚠️ redirect-to-different-content / ❌ dead/404/timeout.
-- **content**: ✅ cited fragment/quote/section present / ⚠️ moved or paraphrased
-  / ❌ absent. For `#fragment`, confirm an anchor/heading with that id exists.
-- **claim**: ✅ supports / ⚠️ partial or tangential / ❌ contradicts or unrelated.
+- **live**: ok (200) / attention (redirect to different content) / broken (dead, 404, timeout).
+- **content**: ok (cited fragment, quote or section present) / attention (moved or
+  paraphrased) / broken (absent). For `#fragment`, confirm an anchor/heading with that id exists.
+- **claim**: ok (supports) / attention (partial or tangential) / broken (contradicts or
+  unrelated).
 
 Caps & skips:
 - Limit concurrent fetches (~5) to stay polite.
@@ -66,8 +68,8 @@ One table per file, then a summary line:
 status | url | live | content | claim | note
 ```
 
-- `status`: ✅ valid · ⚠️ needs-attention · ❌ broken · ⏭ skipped.
-- For every ⚠️/❌, give a concrete fix: corrected URL, updated `#anchor`, a
+- `status`: valid, attention, broken, or skipped.
+- For every attention or broken link, give a concrete fix: corrected URL, updated `#anchor`, a
   Wayback fallback (`https://web.archive.org/web/<url>`) for dead-but-cited
   pages, or "claim unsupported — revise text to match source."
 - Summary: `N links · X valid · Y attention · Z broken · W skipped`.
@@ -81,6 +83,6 @@ flag it for the user instead.
 Input line:
 `Rust's ownership model [eliminates data races](https://doc.rust-lang.org/book/ch16-00-concurrency.html#fearless).`
 
-- live ✅ (200), content ⚠️ (`#fearless` anchor not found on that page),
-  claim ✅ (page does cover concurrency safety).
+- live ok (200), content attention (`#fearless` anchor not found on that page),
+  claim ok (page does cover concurrency safety).
 - Fix: anchor missing → drop `#fearless` or point to the actual section id.

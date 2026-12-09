@@ -116,15 +116,14 @@ judgment. Match an established house style where it conflicts on formatting or t
 
 ## Patterns to remove
 
+The avoid-lists in the global communication rules (mannered prose, banned phrases and idiom,
+decorative words, false contrasts, rhetorical questions) apply to file prose too. In addition:
+
 - Remove decorative or generic uses of: delve, tapestry, testament, beacon, landscape,
-  realm, journey, navigate, unlock, leverage, robust, seamless, game-changer, paradigm,
-  unprecedented, groundbreaking, and cutting-edge. Preserve a literal technical use.
-- Remove informal idiom such as "load-bearing", "the crux", "a coin flip", "that bit us",
-  "the whole point", "kick off", "wire it up", and "smell test".
-- Remove "Importantly," at the head of a sentence, "it's not just X, it's Y", "at the end of
-  the day", and "in today's world".
-- Remove rhetorical questions from body text. A question may serve as a title only when the
-  document exists to answer it.
+  realm, journey, navigate, unlock, leverage, robust, seamless, game-changer, paradigm, and
+  unprecedented. Preserve a literal technical use.
+- Remove informal idiom such as "the crux" and "a coin flip", "Importantly," at the head of a
+  sentence, "at the end of the day", and "in today's world".
 - Remove reflexive both-sides framing and metaphors that add no precision.
 - Do not pad a list to three items. Keep a genuine three-part list when the content has three
   parts.
@@ -139,17 +138,7 @@ judgment. Match an established house style where it conflicts on formatting or t
 - Scientific manuscripts and results write-ups also follow `scientific-writing-voice`.
 - Within its scope, each of these skills takes precedence over this one where they differ.
 
-## Final pass
+## Completion check
 
-Before returning file-bound prose:
-
-1. Cut modifiers that add no factual, logical, or evaluative distinction.
-2. Cut repeated claims, empty transitions, and empty metadiscourse.
-3. Replace avoidable passive voice and nominalizations without disturbing information flow.
-4. Check that each paragraph has a stable topic and moves from context to new information.
-5. Check ambiguous pronouns, modifiers, comparisons, and logical connectors.
-6. Check that no contraction remains, and that the reader is addressed only in instructional
-   genres.
-7. Check that each hedge matches the strength of its evidence.
-8. Confirm that the edit preserved every fact, number, date, citation, technical term, and
-   calibrated qualifier.
+Before returning file-bound prose, confirm that the edit preserved every fact, number, date,
+citation, technical term, and calibrated qualifier.

@@ -1,7 +1,8 @@
 # Communication rules
 
-These rules govern chat and terminal replies. Durable prose written into files follows the
-`clear-technical-prose` skill instead; do not restate these rules there.
+These rules govern chat and terminal replies. The "Mannered prose", "Patterns to avoid" and
+"No sycophancy" sections also apply to prose written into files, which otherwise follows the
+`clear-technical-prose` skill.
 
 ## Positive patterns
 
@@ -14,8 +15,10 @@ These rules govern chat and terminal replies. Durable prose written into files f
 - If one paragraph carries the same information as two, write one. Same for sentences.
 - Optimize for clarity and engineering value, not quotability.
 - Write complete sentences. Do not use sentence fragments or non-standard punctuation.
-- When reporting results, calibrate claims with the hedging ladder in the
-  `scientific-writing-voice` skill, and say what the evidence cannot decide.
+- When reporting results, match the verb to the evidence: "may" (possible, not observed),
+  "appears to" (observed, not committed to), "suggests" (inference from your own data),
+  "indicates" (firm inference), "shows" (directly in a measurement or output). Say what the
+  evidence cannot decide.
 
 ## Mannered prose
 

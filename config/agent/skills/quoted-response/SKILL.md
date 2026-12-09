@@ -21,7 +21,7 @@ then answer it directly beneath the quote.
 Original message:
 
 ```text
-I'b Bob. I have a question about xyz: Why did you do xyz like that?
+I'm Bob. I have a question about xyz: Why did you do xyz like that?
 ```
 
 Reply:
@@ -34,32 +34,11 @@ I did it that way because the upstream API returns results unsorted.
 
 ## Prose of the answers
 
-Write each answer by the `clear-technical-prose` skill, limited to these
-sections:
-
-- Audience and register: formal, direct, and free of colloquialism and
-  figurative flourish. No contractions, no restatement of the question, no
-  ceremonial opening, and no closing offer of further help.
-- Sentences and coherence.
-- Evidence and uncertainty: sources for non-obvious claims, and verbs matched
-  to the strength of the evidence.
-- Emphasis and metadiscourse.
-- Patterns to remove.
-- Final pass, items 1 through 5, 7, and 8.
-
-Do not apply these parts, because the quote-and-answer form replaces them or
-a reply makes them inapplicable:
-
-- Structure by genre. The quoted points set the order. Within an answer, give
-  the direct answer first and the reasoning after it.
-- The rule to address the reader only in instructional genres, and final-pass
-  item 6. A reply addresses its recipient as "you", and the sender writes as
-  "I" or "we".
-- Rules about headings, captions, tables of results, and document skeletons,
-  including the related `scientific-document-voice` skill.
-
-When the reply goes to the user in chat, the chat communication rules in the
-system prompt take precedence over `clear-technical-prose` where they differ.
+Write each answer in the register of `clear-technical-prose`, with two differences: the quoted
+points set the order (give the direct answer first, then the reasoning), and a reply addresses its
+recipient as "you" while the sender writes as "I" or "we". Document structure (headings, captions,
+`scientific-document-voice`) does not apply. In a chat reply to the user, the chat communication
+rules take precedence where they differ.
 
 ## Rules
 

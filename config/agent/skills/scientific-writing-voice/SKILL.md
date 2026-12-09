@@ -1,20 +1,15 @@
 ---
 name: scientific-writing-voice
-description: "Scientific voice profile - structure, hedging calibration, signature moves, and where to apply Simplified Technical English - derived from 11 papers by a colleague, Corey, weighted toward 2021-2026. Use when drafting or revising scientific manuscripts, results documents, or other scientific prose. Use additionally in normal Claude session communications - when describing results, write as if it were a scientific results section."
+description: "Scientific voice profile - structure, hedging calibration, signature moves, and where to apply Simplified Technical English - derived from 11 papers by a colleague, Corey, weighted toward 2021-2026. Use when drafting or revising scientific manuscripts, results documents, or other scientific prose."
 ---
 
 This is the voice profile of a colleague, Corey, adopted here as the target voice. References to
 "Corey", "he", or "his" describe that voice, not the current user.
 
-Profile built 2026-09-04 from eleven first-author papers (2003-2026), weighted toward recent work.
-Highest weight: sole-authored Analyst 2026 (pubchem.bio), JASMS 2021 (predicted CCS), Anal. Chem. 2016
-(MS1 spectrum and time prediction), Anal. Chem. 2014 (RAMClust). Lower weight: 2003-2008 papers written
-under dominant senior authors. **Scope, widened 2026-09-04 at Corey's instruction:** this governs drafting his manuscripts *and* all
-documentation I write for his projects, from that date forward - repository guides, results documents,
-script docstrings, plan documents. He asked for it by name: "when writing documentation for this, and for
-all work moving forward, please use this document to control style and voice". [[formal-writing-register]]
-still governs conversational replies, and remains compatible; where the two differ, this document wins for
-anything written to a file. Note he uses em-dash appositives freely, which the register discourages.
+The profile comes from eleven first-author papers (2003-2026) and is weighted toward the 2021-2026
+work. It governs scientific manuscripts and results documents. For other file prose,
+`clear-technical-prose` applies, and this profile takes precedence where the two differ in a
+manuscript. Corey uses em-dash appositives freely, which the general register discourages.
 
 ## Signature move: adversarial self-audit
 
@@ -46,10 +41,6 @@ Calibrated and consistent. Ascending strength:
 
 Mechanism is almost never asserted. Where a mechanism is implied he defers explicitly: "though more
 detailed studies will need to be performed to infer the mechanism."
-
-This ladder was checked against Corey with a sample Discussion paragraph on 2026-09-04 and accepted
-without correction, including the closing move of stating what the data cannot decide. Treat it as
-calibrated rather than provisional.
 
 ## Structure
 
@@ -115,7 +106,9 @@ Practical specifics are reported as a courtesy to practitioners: run times, hard
 
 ## Vocabulary
 
-Characteristic and frequent: "enable", "enables" and "enabling" (his signature verb), "utilize",
+This list describes his voice. It is not a list to imitate where it conflicts with the user's
+avoid-lists: "comprehensive", "landscape" and "it is important to note that" stay out of documents
+written for this user. Characteristic and frequent: "enable", "enables" and "enabling" (his signature verb), "utilize",
 "plausible" and "plausibly", "herein" and "described herein", "in practice", "in theory", "of note",
 "it should be noted that", "it is important to note that", "that said", "on the contrary" (used where
 others would write "by contrast"), "bottleneck", "void", "landscape", "framework", "surrogate",
@@ -132,17 +125,8 @@ aerospace maintenance documentation) be applied where it is feasible. The reader
 substantially non-native in English, and includes biologists and instrument scientists reading outside
 their own specialism, so the discipline earns its place. Apply it as follows.
 
-**Apply throughout, in all prose.** These rules cost nothing and conflict with nothing:
-
-- One term for one concept, every time. No elegant variation - if it is a "feature" in the first
-  paragraph, it is not a "signal" or a "peak" in the fourth.
-- Prefer the shorter, plainer word where the meaning is identical: "use" over "utilize", "start" over
-  "initiate", "about" over "approximately" in procedural text, "before" over "prior to".
-- One idea per sentence. Where two ideas are joined only by a comma and "and", split them.
-- Noun clusters of at most three words. "Predicted collisional cross section value distribution" becomes
-  "the distribution of predicted collisional cross section values".
-- Keep articles and relative pronouns rather than dropping them for compression.
-- Present tense and active voice for instructions and for anything the reader is to perform.
+The general rules (one term per concept, plain words, one idea per sentence, short noun
+clusters, kept articles) are in `clear-technical-prose` and apply here too.
 
 **Apply the sentence-length limits only in procedural and descriptive-technical text**: Methods, protocols,
 software documentation, package help pages and vignettes, figure legends, and captions. Roughly twenty
@@ -157,8 +141,7 @@ something that is not his.
 prescribes "use". Resolve in favour of STE - substitute "use" - unless he has used "utilize" in the
 surrounding text already, in which case stay consistent with the document. Similarly, STE prefers active
 voice while his Methods are conventionally passive; journal convention wins for Methods in a manuscript,
-and STE wins in software documentation. See also [[formal-writing-register]], which governs my own
-documentation and replies and is compatible with these rules.
+and STE wins in software documentation.
 
 ## Engagement with prior work
 
@@ -172,10 +155,8 @@ approach."
 Disagreement is framed as caution about interpretation rather than as criticism: "it is important to not
 overinterpret the data presented in the report of Brown et al."
 
-## Trajectory, and why recent work is weighted
+## Weighting
 
-The 2003-2008 papers are conventional experimental-report prose, with inline statistics and long
-literature-recitation introductions. The 2012-2016 papers develop the tool-builder voice and sharper
-problem framing. The 2021-2026 papers are the mature register: probabilistic and epistemic framing
-throughout, explicit reasoning about what the data cannot support, more teaching asides, and shorter,
-more confident introductions. Draft toward the recent register.
+The 2021-2026 papers are the mature register: probabilistic and epistemic framing, explicit reasoning
+about what the data cannot support, teaching asides, and short, confident introductions. Draft toward
+that register rather than the conventional 2003-2008 prose.

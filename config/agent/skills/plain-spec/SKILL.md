@@ -11,10 +11,9 @@ the live worklist: tasks in build order, questions that only the maintainer can 
 bugs found, each tied to the claim that would catch it again. It holds no history. The account of
 what was measured belongs in `docs/`, and the reason for a change belongs in its commit message.
 
-The system comes from `lcms-feature-map`, which replaced a cavekit specification with it on
-2026-09-23 because the compressed encoding was hard for the maintainer to read or edit and saved
-fewer tokens than it claimed. It needs no plugin. Do not use the cavekit skills (`/spec`, `/build`,
-`/check`, `/backprop`) or caveman encoding in a repository that uses this system.
+It needs no plugin. Do not use the cavekit skills (`/spec`, `/build`, `/check`, `/backprop`) or
+caveman encoding in a repository that uses this system: they re-compress the files into a form the
+maintainer cannot easily read or edit.
 
 ## When to add one
 
@@ -63,74 +62,12 @@ documents, and commit messages cite an entry with a section sign: `§V.20`, `§T
 The heading separator is a space, an em dash, and a space. An entry the hygiene test cannot parse
 is invisible to it, so the formats are rules.
 
-## Entry formats
+## Entry formats and agent rules
 
-**Invariant.** One testable claim, with reasoning only where applying the claim needs it, at most
-1,200 characters. A final `Test: tests/<file>::<test>` line is recommended; the hygiene test
-checks the reverse direction, that some file under `tests/` cites the invariant.
-
-```markdown
-### V20 — Retention-time drift within tolerance does not split a consensus feature
-
-Retention-time drift within the configured tolerance still gives one consensus feature; drift
-never splits it.
-
-Test: tests/test_linking.py::test_drift_within_tolerance_gives_one_feature
-```
-
-**Task** (full form). A status line, a refs line, and one paragraph. A done task keeps only its
-claim, its key numbers, and a pointer to the commit or document, in at most 900 characters.
-
-```markdown
-### T14 — Group-then-link route
-
-**Status:** to do
-**Refs:** D.2,O27
-
-The group-then-link route builds consensus feature groups directly. It cannot start until O27
-is answered.
-```
-
-**Bug.** One line of fields, then the cause and the general rule, in at most 1,300 characters.
-`Caught by` must name at least one existing invariant. The reproduction belongs in the fixing
-commit.
-
-```markdown
-### B1 — schema_columns returned base-class names as columns
-
-**Date:** 2026-07-30 · **Status:** fixed · **Caught by:** V44
-
-schema_columns read the annotations of every class in the inheritance chain, so it returned
-base-class names ahead of the real columns. Rule: derive column lists from the schema's
-declared fields, not from class annotations.
-```
-
-**Open question** (full form). A heading and one paragraph. An answered question leaves the file,
-and its id joins the "Retired so far" sentence.
-
-## Rules for agents
-
-Copy `templates/AGENTS-spec-section.md` into the repository's `AGENTS.md`. Its rules are:
-
-1. Before changing code, read `SPEC.md` and the invariant files that the table in `AGENTS.md`
-   names for that code.
-2. Full form: take the first task under `## Open` that no open question blocks, and set its
-   status to `in progress`.
-3. New or changed behaviour adds an invariant or cites an existing one. Cite it in the test's
-   docstring, for example `"""L1: drift tolerance (§V.20)."""`.
-4. When a test fails or a bug is found: find the cause; identify the invariant whose test would
-   have caught it, and if none exists write one with a test that fails on the defective code; add
-   a bug entry with status `open`; fix the code; set the status to `fixed`; put the reproduction
-   in the commit message and cite `§B.<n>` and `§V.<n>` in its subject.
-5. Never answer an open question. Raise it and stop work on any task it blocks. After the
-   maintainer answers, move the answer into the contract (C, D, I, or V) or into `docs/`, delete
-   the question, and add its id to the "Retired so far" sentence.
-6. To finish a task, set it to `done`, move it under `## Done`, shorten it to its claim, numbers,
-   and a pointer, and cite `§T.<n>` in the commit subject.
-7. Propose specification changes as ordinary edits in the same commit as the code. The maintainer
-   decides the wording.
-8. Never renumber or reuse an id. Never add history to the specification.
-9. Where a document under `docs/` and the specification disagree, the document is wrong.
+`templates/FORMAT.md` gives each entry format with an example and the size limits the hygiene
+test enforces (invariant 1,200 characters, done task 900, bug 1,300). `templates/AGENTS-spec-section.md`
+holds the rules an agent follows in a repository that uses this system. In such a repository,
+follow the copies in its `FORMAT.md` and `AGENTS.md`, which may have been adapted.
 
 ## Setting one up
 
@@ -154,4 +91,4 @@ Copy `templates/AGENTS-spec-section.md` into the repository's `AGENTS.md`. Its r
 Keep every id. Translate each compressed row into a plain-English entry in the matching file,
 with articles and verbs restored. Move §G and §C into `AGENTS.md`. Move narrative found in done
 tasks or answered questions to `docs/`, leaving the claim, the numbers, and a pointer. Replace
-any `AGENTS.md` instructions that mention `/spec`, `/check`, or `/backprop` with the rules above.
+any `AGENTS.md` instructions that mention `/spec`, `/check`, or `/backprop` with the rules in `templates/AGENTS-spec-section.md`.

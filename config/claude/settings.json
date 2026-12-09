@@ -56,24 +56,6 @@
         ]
       },
       {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "serena-hooks remind --client=claude-code"
-          }
-        ]
-      },
-      {
-        "matcher": "mcp__serena__*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "serena-hooks auto-approve --client=claude-code"
-          }
-        ]
-      },
-      {
         "matcher": "*",
         "hooks": [
           {
@@ -85,15 +67,6 @@
       }
     ],
     "SessionEnd": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "serena-hooks cleanup --client=claude-code"
-          }
-        ]
-      },
       {
         "hooks": [
           {
@@ -110,23 +83,6 @@
           {
             "type": "command",
             "command": "$HOME/.claude/hooks/strip-rtk-hook.sh"
-          }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "serena-hooks activate --client=claude-code"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/johnprince/.claude/hooks/context-mode-cache-heal.mjs\""
           }
         ]
       },
@@ -185,7 +141,7 @@
   "enabledPlugins": {
     "caveman@caveman": false,
     "code-review@claude-plugins-official": true,
-    "context-mode@context-mode": true,
+    "context-mode@context-mode": false,
     "enveda-databricks@enveda-ai-plugin-marketplace": true,
     "enveda-documentation@enveda-ai-plugin-marketplace": true,
     "enveda-kr-posts@enveda-ai-plugin-marketplace": true,
