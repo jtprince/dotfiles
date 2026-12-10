@@ -24,6 +24,10 @@ sudo pmset -a disablesleep 1
 sudo pmset -a disablesleep 0   # restore normal sleep
 pmset -g | grep SleepDisabled  # check current state
 
+# ~/bin/nosleep wraps the above, no sudo (after one-time `nosleep --setup`)
+nosleep            # awake, lid closed OK, until Ctrl-C; then restores
+nosleep make -j8   # awake while the command runs; then restores
+
 # Keepresso (menu bar app) does the pmset toggle for you
 Keep awake with lid closed  closed-display mode (pmset disablesleep 1)
 Only while brewing          mode is on only during a keep-awake session
