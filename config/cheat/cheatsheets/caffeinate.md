@@ -23,3 +23,8 @@ caffeinate -di -t 3600
 sudo pmset -a disablesleep 1
 sudo pmset -a disablesleep 0   # restore normal sleep
 pmset -g | grep SleepDisabled  # check current state
+
+# Keepresso (menu bar app) does the pmset toggle for you
+Keep awake with lid closed  closed-display mode (pmset disablesleep 1)
+Only while brewing          mode is on only during a keep-awake session
+Pause on low battery        below N%, pauses session and lets lid sleep again
