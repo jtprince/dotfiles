@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# nosleep: keep the Mac awake, even with the lid closed (the display may sleep).
+#
+#   nosleep              stay awake until Ctrl-C
+#   nosleep CMD [ARGS]   stay awake while CMD runs, then exit with its status
+#   nosleep --setup      one-time: let pmset disablesleep run without a password
+#
+# On exit (Ctrl-C, CMD finishes, terminal closes) the sleep setting goes back
+# to what it was when nosleep started. Check it with:
+#   pmset -g | grep SleepDisabled
+
+set -u
+
+PMSET=/usr/bin/pmset
+RULE_FILE=/etc/sudoers.d/nosleep
+
+usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; }
+
+setup() {
+	local tmp
+	tmp=$(mktemp)
+	printf '%s ALL=(root) NOPASSWD: %s -a disablesleep 0, %s -a disablesleep 1\n' \
+		"$(id -un)" "$PMSET" "$PMSET" >"$tmp"
+	if ! /usr/sbin/visudo -cf "$tmp" >/dev/null; then
+		rm -f "$tmp"
+		echo "nosleep: generated sudoers rule failed visudo check" >&2
+		exit 1
+	fi
+	sudo install -m 0440 -o root -g wheel "$tmp" "$RULE_FILE"
+	rm -f "$tmp"
+	echo "Installed $RULE_FILE: nosleep now runs without a password."
+}
+
+get_state() { "$PMSET" -g | awk '/SleepDisabled/ { print $2; found=1 } END { if (!found) print 0 }'; }
+set_state() { sudo -n "$PMSET" -a disablesleep "$1"; }
+
+case "${1:-}" in
+-h | --help)
+	usage
+	exit 0
+	;;
+--setup)
+	setup
+	exit
+	;;
+esac
+
+orig=$(get_state)
+if ! set_state 1 2>/dev/null; then
+	echo "nosleep: pmset needs a password. Run once: nosleep --setup" >&2
+	exit 1
+fi
+
+restore() {
+	set_state "$orig" && echo "nosleep: sleep setting restored (SleepDisabled $orig)" >&2
+}
+trap restore EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
+if [ $# -gt 0 ]; then
+	"$@"
+	exit $?
+fi
+
+echo "nosleep: awake, even with the lid closed. Ctrl-C to stop." >&2
+while :; do sleep 1; done
