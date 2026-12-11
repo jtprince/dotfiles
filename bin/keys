@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""keys: show keyboard shortcuts read live from this machine's configs.
+
+    keys                  bindings you defined + curated OS essentials
+    keys --all            comprehensive (adds full live dumps)
+    keys tmux nvim        only these sources
+    keys -g spotify       filter rows
+    keys --sources        list sources and the files they read
+
+Sources live in bin/_keys/sources/, one module each.
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _keys.cli import main
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        sys.exit(0)

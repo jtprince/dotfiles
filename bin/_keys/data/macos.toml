@@ -1,0 +1,285 @@
+# Curated macOS built-in shortcuts for `keys`.
+# tier = "core" shows by default; tier = "all" shows with `keys --all`.
+# keys use canonical names: ctrl, alt (option), shift, cmd; join chords with spaces.
+# Edit freely: this is the one hand-kept list in `keys`.
+
+# ── System ────────────────────────────────────────────────────────────────
+[[binding]]
+keys = "cmd+space"
+action = "Spotlight search"
+context = "system"
+tier = "core"
+
+[[binding]]
+keys = "cmd+tab"
+action = "Switch app (hold cmd; Q quits, H hides the highlighted app)"
+context = "system"
+tier = "core"
+
+[[binding]]
+keys = "cmd+`"
+action = "Next window of the current app"
+context = "system"
+tier = "core"
+
+[[binding]]
+keys = "ctrl+cmd+q"
+action = "Lock screen"
+context = "system"
+tier = "core"
+
+[[binding]]
+keys = "alt+cmd+esc"
+action = "Force Quit dialog"
+context = "system"
+tier = "core"
+
+[[binding]]
+keys = "ctrl+up"
+action = "Mission Control"
+context = "system"
+tier = "core"
+
+[[binding]]
+keys = "ctrl+left"
+action = "Space to the left"
+context = "system"
+tier = "core"
+
+[[binding]]
+keys = "ctrl+right"
+action = "Space to the right"
+context = "system"
+tier = "core"
+
+[[binding]]
+keys = "ctrl+down"
+action = "App windows (App Exposé)"
+context = "system"
+tier = "all"
+
+[[binding]]
+keys = "fn+e"
+action = "Emoji and symbols picker"
+context = "system"
+tier = "core"
+
+[[binding]]
+keys = "fn+f"
+action = "Toggle full screen (window)"
+context = "system"
+tier = "all"
+
+[[binding]]
+keys = "fn+c"
+action = "Control Center"
+context = "system"
+tier = "all"
+
+[[binding]]
+keys = "fn+n"
+action = "Notification Center"
+context = "system"
+tier = "all"
+
+[[binding]]
+keys = "fn+q"
+action = "Quick Note"
+context = "system"
+tier = "all"
+
+[[binding]]
+keys = "fn+a"
+action = "Dock focus"
+context = "system"
+tier = "all"
+
+[[binding]]
+keys = "cmd+f3"
+action = "Show desktop"
+context = "system"
+tier = "all"
+
+[[binding]]
+keys = "shift+cmd+q"
+action = "Log out"
+context = "system"
+tier = "all"
+
+[[binding]]
+keys = "ctrl+cmd+f"
+action = "Toggle full screen (app)"
+context = "system"
+tier = "all"
+
+[[binding]]
+keys = "cmd+alt+d"
+action = "Show/hide Dock"
+context = "system"
+tier = "all"
+
+# ── Screenshots ───────────────────────────────────────────────────────────
+[[binding]]
+keys = "shift+cmd+4"
+action = "Screenshot selection (space: a window)"
+context = "screenshot"
+tier = "core"
+
+[[binding]]
+keys = "ctrl+shift+cmd+4"
+action = "Screenshot selection to clipboard"
+context = "screenshot"
+tier = "core"
+
+[[binding]]
+keys = "shift+cmd+5"
+action = "Screenshot and recording toolbar"
+context = "screenshot"
+tier = "core"
+
+[[binding]]
+keys = "shift+cmd+3"
+action = "Screenshot full screen"
+context = "screenshot"
+tier = "all"
+
+# ── Apps and windows ──────────────────────────────────────────────────────
+[[binding]]
+keys = "cmd+h"
+action = "Hide app"
+context = "app"
+tier = "core"
+
+[[binding]]
+keys = "alt+cmd+h"
+action = "Hide other apps"
+context = "app"
+tier = "all"
+
+[[binding]]
+keys = "cmd+m"
+action = "Minimize window"
+context = "app"
+tier = "all"
+
+[[binding]]
+keys = "cmd+,"
+action = "App settings"
+context = "app"
+tier = "core"
+
+[[binding]]
+keys = "shift+cmd+/"
+action = "Help menu search (find any menu item)"
+context = "app"
+tier = "core"
+
+[[binding]]
+keys = "alt+cmd+w"
+action = "Close all windows of the app"
+context = "app"
+tier = "all"
+
+[[binding]]
+keys = "ctrl+f2"
+action = "Focus the menu bar"
+context = "app"
+tier = "all"
+
+# ── Text ──────────────────────────────────────────────────────────────────
+[[binding]]
+keys = "alt+left"
+action = "Word left (alt+right: word right)"
+context = "text"
+tier = "core"
+
+[[binding]]
+keys = "cmd+left"
+action = "Line start (cmd+right: line end)"
+context = "text"
+tier = "core"
+
+[[binding]]
+keys = "alt+backspace"
+action = "Delete word left"
+context = "text"
+tier = "core"
+
+[[binding]]
+keys = "cmd+backspace"
+action = "Delete to line start"
+context = "text"
+tier = "all"
+
+[[binding]]
+keys = "fn+backspace"
+action = "Forward delete"
+context = "text"
+tier = "all"
+
+[[binding]]
+keys = "ctrl+a"
+action = "Line start (emacs; ctrl+e: line end)"
+context = "text"
+tier = "all"
+
+[[binding]]
+keys = "ctrl+k"
+action = "Kill to line end (ctrl+y: yank)"
+context = "text"
+tier = "all"
+
+[[binding]]
+keys = "shift+alt+cmd+v"
+action = "Paste and match style"
+context = "text"
+tier = "core"
+
+[[binding]]
+keys = "ctrl+cmd+d"
+action = "Look up word under the pointer"
+context = "text"
+tier = "all"
+
+# ── Finder ────────────────────────────────────────────────────────────────
+[[binding]]
+keys = "shift+cmd+g"
+action = "Go to folder (also in Open/Save dialogs)"
+context = "finder"
+tier = "core"
+
+[[binding]]
+keys = "shift+cmd+."
+action = "Show/hide hidden files"
+context = "finder"
+tier = "core"
+
+[[binding]]
+keys = "alt+cmd+c"
+action = "Copy path of selected item"
+context = "finder"
+tier = "core"
+
+[[binding]]
+keys = "space"
+action = "Quick Look"
+context = "finder"
+tier = "all"
+
+[[binding]]
+keys = "cmd+backspace"
+action = "Move to Trash"
+context = "finder"
+tier = "all"
+
+[[binding]]
+keys = "cmd+up"
+action = "Enclosing folder"
+context = "finder"
+tier = "all"
+
+[[binding]]
+keys = "alt+cmd+v"
+action = "Move copied item here"
+context = "finder"
+tier = "all"

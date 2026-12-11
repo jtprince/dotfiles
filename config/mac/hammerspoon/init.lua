@@ -370,6 +370,113 @@ hs.hotkey.bind(hyper_shift, "R", function()
 end)
 
 ----------------------------------------------------------------------
+-- 🔒 Lock the screen when the lid closes
+----------------------------------------------------------------------
+-- Also covers sleep being disabled (bin/nosleep, Keepresso: pmset
+-- disablesleep 1). Then closing the lid only turns the display off and does
+-- not sleep the Mac, so the normal lock-on-sleep may never happen.
+-- The watchers are globals so Lua's garbage collector does not stop them.
+
+local function lidClosed()
+	local out = hs.execute("/usr/sbin/ioreg -r -k AppleClamshellState -d 4")
+	return out:find('"AppleClamshellState" = Yes', 1, true) ~= nil
+end
+
+-- No external display: closing the lid sleeps the screens (and the system,
+-- unless sleep is disabled). Lock only if the lid is closed, so idle display
+-- sleep keeps the delay set in System Settings > Lock Screen. If the lid
+-- sensor has not updated yet when the screens sleep, check once more shortly
+-- after (the Mac is still awake then when sleep is disabled).
+local cw = hs.caffeinate.watcher
+local function lockIfLidClosed()
+	if lidClosed() then
+		hs.caffeinate.lockScreen()
+		return true
+	end
+	return false
+end
+lidLockSleepWatcher = cw.new(function(event)
+	if event == cw.systemWillSleep then
+		lockIfLidClosed()
+	elseif event == cw.screensDidSleep and not lockIfLidClosed() then
+		lidLockRetryTimer = hs.timer.doAfter(1, lockIfLidClosed)
+	end
+end):start()
+
+-- External display: the Mac stays awake and the built-in screen disappears.
+-- Lock only on the open -> closed change, so other screen changes while
+-- working with the lid closed do not lock again.
+local lidWasClosed = lidClosed()
+lidLockScreenWatcher = hs.screen.watcher.new(function()
+	local closed = lidClosed()
+	if closed and not lidWasClosed then
+		hs.caffeinate.lockScreen()
+	end
+	lidWasClosed = closed
+end):start()
+
+----------------------------------------------------------------------
+-- 🌑 Dim below the backlight floor (hyper -, hyper =, hyper 0)
+----------------------------------------------------------------------
+-- Scales the gamma of every screen, so the picture gets darker after the
+-- brightness keys reach their minimum. macOS resets gamma when screens
+-- change, sleep or wake, so the watchers below apply it again.
+
+local dimLevel = 1.0
+local dimStep = 0.1
+local dimMin = 0.1
+
+local function applyDim()
+	if dimLevel >= 1.0 then
+		hs.screen.restoreGamma()
+		return
+	end
+	local white = { red = dimLevel, green = dimLevel, blue = dimLevel }
+	local black = { red = 0, green = 0, blue = 0 }
+	for _, screen in ipairs(hs.screen.allScreens()) do
+		screen:setGamma(white, black)
+	end
+end
+
+local function setDim(level)
+	dimLevel = math.max(dimMin, math.min(1.0, level))
+	-- Round away floating-point drift from repeated steps.
+	dimLevel = math.floor(dimLevel * 100 + 0.5) / 100
+	applyDim()
+	hs.alert.closeAll()
+	hs.alert.show(string.format("Dim %d%%", math.floor(dimLevel * 100 + 0.5)), 0.6)
+end
+
+hs.hotkey.bind(hyper, "-", function()
+	setDim(dimLevel - dimStep)
+end, nil, function()
+	setDim(dimLevel - dimStep)
+end)
+hs.hotkey.bind(hyper, "=", function()
+	setDim(dimLevel + dimStep)
+end, nil, function()
+	setDim(dimLevel + dimStep)
+end)
+hs.hotkey.bind(hyper, "0", function()
+	setDim(1.0)
+end)
+
+-- Globals so Lua's garbage collector does not stop the watchers.
+dimScreenWatcher = hs.screen.watcher.new(function()
+	if dimLevel < 1.0 then
+		hs.timer.doAfter(1, applyDim)
+	end
+end):start()
+dimWakeWatcher = hs.caffeinate.watcher.new(function(event)
+	local reapply = event == cw.screensDidWake
+		or event == cw.systemDidWake
+		or event == cw.screensDidUnlock
+	if reapply and dimLevel < 1.0 then
+		hs.timer.doAfter(1, applyDim)
+	end
+end):start()
+
+----------------------------------------------------------------------
 -- 🧰 Existing Script Chooser (shift+alt+O from your init.lua)
 ----------------------------------------------------------------------
 
