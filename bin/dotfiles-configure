@@ -184,6 +184,7 @@ AGENT_SKILLS = [
     "markdown-obsidian",
     "plain-spec",
     "quoted-response",
+    "spotify-playlist",
 ]
 
 EXPLICIT_SHELL: list[Symlink] = [
