@@ -1,22 +1,28 @@
 #!/usr/bin/env bash
-# nosleep: keep the Mac awake, even with the lid closed (the display may sleep).
+# nosleep: keep the laptop awake, even with the lid closed (the display may sleep).
 #
 #   nosleep              stay awake until Ctrl-C
 #   nosleep CMD [ARGS]   stay awake while CMD runs, then exit with its status
-#   nosleep --setup      one-time: let pmset disablesleep run without a password
+#   nosleep --setup      macOS, one-time: let pmset disablesleep run without a password
 #
-# On exit (Ctrl-C, CMD finishes, terminal closes) the sleep setting goes back
-# to what it was when nosleep started. Check it with:
-#   pmset -g | grep SleepDisabled
+# macOS: sets pmset disablesleep and restores the old value on exit.
+#   Check it with: pmset -g | grep SleepDisabled
+# Linux: holds systemd-logind inhibitor locks (sleep, idle, lid switch), plus a
+#   GNOME session suspend inhibitor; they are released when nosleep exits.
+#   Check them with: systemd-inhibit --list
 
 set -u
+
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; }
+
+# ---------------------------------------------------------------------------
+# macOS
+# ---------------------------------------------------------------------------
 
 PMSET=/usr/bin/pmset
 RULE_FILE=/etc/sudoers.d/nosleep
 
-usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; }
-
-setup() {
+mac_setup() {
 	local tmp
 	tmp=$(mktemp)
 	printf '%s ALL=(root) NOPASSWD: %s -a disablesleep 0, %s -a disablesleep 1\n' \
@@ -31,38 +37,91 @@ setup() {
 	echo "Installed $RULE_FILE: nosleep now runs without a password."
 }
 
-get_state() { "$PMSET" -g | awk '/SleepDisabled/ { print $2; found=1 } END { if (!found) print 0 }'; }
-set_state() { sudo -n "$PMSET" -a disablesleep "$1"; }
+mac_get_state() { "$PMSET" -g | awk '/SleepDisabled/ { print $2; found=1 } END { if (!found) print 0 }'; }
+mac_set_state() { sudo -n "$PMSET" -a disablesleep "$1"; }
+
+mac_main() {
+	if [ "${1:-}" = --setup ]; then
+		mac_setup
+		exit
+	fi
+
+	orig=$(mac_get_state)
+	if ! mac_set_state 1 2>/dev/null; then
+		echo "nosleep: pmset needs a password. Run once: nosleep --setup" >&2
+		exit 1
+	fi
+
+	restore() {
+		mac_set_state "$orig" && echo "nosleep: sleep setting restored (SleepDisabled $orig)" >&2
+	}
+	trap restore EXIT
+	trap 'exit 130' INT
+	trap 'exit 143' TERM
+	trap 'exit 129' HUP
+
+	if [ $# -gt 0 ]; then
+		"$@"
+		exit $?
+	fi
+
+	echo "nosleep: awake, even with the lid closed. Ctrl-C to stop." >&2
+	while :; do sleep 1; done
+}
+
+# ---------------------------------------------------------------------------
+# Linux (systemd-logind; GNOME if present)
+# ---------------------------------------------------------------------------
+
+linux_main() {
+	if [ "${1:-}" = --setup ]; then
+		echo "nosleep: no setup needed on Linux."
+		exit 0
+	fi
+	command -v systemd-inhibit >/dev/null || {
+		echo "nosleep: systemd-inhibit not found" >&2
+		exit 1
+	}
+
+	local cmd=("$@")
+	if [ ${#cmd[@]} -eq 0 ]; then
+		cmd=(sleep infinity)
+		echo "nosleep: awake, even with the lid closed. Ctrl-C to stop." >&2
+	fi
+
+	# logind ignores sleep/idle locks on lid close by default
+	# (LidSwitchIgnoreInhibited=yes), so the handle-lid-switch lock is needed too.
+	# gnome-session-inhibit stops GNOME's idle-suspend timer from firing at all.
+	local gnome=()
+	if [[ ${XDG_CURRENT_DESKTOP:-} == *GNOME* ]] && command -v gnome-session-inhibit >/dev/null; then
+		gnome=(gnome-session-inhibit --app-id nosleep --reason "nosleep" --inhibit suspend)
+	fi
+
+	# Ctrl-C reaches the child directly; keep this shell alive to report and
+	# pass the exit status through.
+	trap ':' INT
+	systemd-inhibit --what=sleep:idle:handle-lid-switch --mode=block \
+		--who=nosleep --why="nosleep: ${cmd[*]}" \
+		"${gnome[@]}" "${cmd[@]}"
+	local rc=$?
+	echo "nosleep: inhibitors released" >&2
+	exit "$rc"
+}
+
+# ---------------------------------------------------------------------------
 
 case "${1:-}" in
 -h | --help)
 	usage
 	exit 0
 	;;
---setup)
-	setup
-	exit
-	;;
 esac
 
-orig=$(get_state)
-if ! set_state 1 2>/dev/null; then
-	echo "nosleep: pmset needs a password. Run once: nosleep --setup" >&2
+case "$(uname -s)" in
+Darwin) mac_main "$@" ;;
+Linux) linux_main "$@" ;;
+*)
+	echo "nosleep: unsupported OS $(uname -s)" >&2
 	exit 1
-fi
-
-restore() {
-	set_state "$orig" && echo "nosleep: sleep setting restored (SleepDisabled $orig)" >&2
-}
-trap restore EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
-trap 'exit 129' HUP
-
-if [ $# -gt 0 ]; then
-	"$@"
-	exit $?
-fi
-
-echo "nosleep: awake, even with the lid closed. Ctrl-C to stop." >&2
-while :; do sleep 1; done
+	;;
+esac
