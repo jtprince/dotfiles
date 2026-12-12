@@ -251,6 +251,10 @@ EXPLICIT_LINUX: list[Symlink] = [
         REPO_CONFIG / "linux/mimeapps.list",
         link=DOT_LOCAL / "share/applications/mimeapps.list",
     ),
+    Symlink(
+        REPO_CONFIG / "linux/applications/xfinity-stream.desktop",
+        link=DOT_LOCAL / "share/applications/xfinity-stream.desktop",
+    ),
 ]
 
 # ---------------------------------------------------------------------------

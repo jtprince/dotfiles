@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=Xfinity Stream
+Comment=Start the Windows 11 VM used for Xfinity Stream and open a viewer
+Exec=/home/jtprince/bin/xfinity-vm start
+Terminal=false
+Icon=computer
+Type=Application
+Categories=AudioVideo;Video;

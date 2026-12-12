@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Windows 11 VM for Xfinity Stream (Xfinity's license server rejects the Linux
+# Widevine module, so the browser must run on Windows).
+#
+#   xfinity-vm create   define the VM and boot the Windows installer (once)
+#   xfinity-vm [start]  start the VM if needed and open a viewer window
+#   xfinity-vm stop     graceful shutdown (force with: xfinity-vm kill)
+#   xfinity-vm status
+#   xfinity-vm destroy  delete the VM definition, disk and TPM state
+#
+# Runs as a per-user libvirt session (qemu:///session): no root service, disk
+# and TPM state live under $XFINITY_VM_DIR.
+set -euo pipefail
+
+NAME="${XFINITY_VM_NAME:-xfinity-win11}"
+DIR="${XFINITY_VM_DIR:-$HOME/.local/share/xfinity-vm}"
+DISK="$DIR/$NAME.qcow2"
+WIN_ISO="$DIR/iso/win11.iso"
+VIRTIO_ISO="$DIR/iso/virtio-win.iso"
+RAM_MB="${XFINITY_VM_RAM_MB:-10240}"
+VCPUS="${XFINITY_VM_VCPUS:-6}"
+DISK_GB="${XFINITY_VM_DISK_GB:-50}"
+export LIBVIRT_DEFAULT_URI="qemu:///session"
+
+die() { echo "xfinity-vm: $*" >&2; exit 1; }
+
+exists() { virsh dominfo "$NAME" >/dev/null 2>&1; }
+state() { virsh domstate "$NAME" 2>/dev/null || echo "undefined"; }
+
+create() {
+  exists && die "VM '$NAME' already exists (use 'destroy' to start over)"
+  for f in "$WIN_ISO" "$VIRTIO_ISO"; do
+    [[ -f $f ]] || die "missing $f"
+  done
+  for cmd in virt-install virt-viewer swtpm; do
+    command -v "$cmd" >/dev/null || die "$cmd not installed"
+  done
+  mkdir -p "$DIR"
+  # SATA disk, e1000e NIC and QXL video need no extra drivers during the
+  # Windows install. The virtio-win ISO is attached for optional guest tools.
+  # virt-install needs the system python (python-gobject); a uv/pyenv python3
+  # earlier on PATH lacks it.
+  PATH="/usr/bin:$PATH" virt-install \
+    --name "$NAME" \
+    --memory "$RAM_MB" --cpu host-passthrough \
+    --vcpus "$VCPUS,sockets=1,cores=$VCPUS,threads=1" \
+    --os-variant win11 \
+    --boot uefi \
+    --features smm.state=on \
+    --tpm backend.type=emulator,backend.version=2.0,model=tpm-crb \
+    --disk "path=$DISK,size=$DISK_GB,format=qcow2,bus=sata" \
+    --disk "path=$WIN_ISO,device=cdrom,bus=sata" \
+    --disk "path=$VIRTIO_ISO,device=cdrom,bus=sata" \
+    --network "user,model=e1000e" \
+    --graphics spice \
+    --video qxl \
+    --sound ich9 \
+    --channel spicevmc \
+    --noautoconsole \
+    "$@"
+  start
+}
+
+start() {
+  exists || die "VM '$NAME' not defined (run: xfinity-vm create)"
+  [[ $(state) == running ]] || virsh start "$NAME" >/dev/null
+  exec virt-viewer --attach --wait --reconnect "$NAME"
+}
+
+case "${1:-start}" in
+  create) shift; create "$@" ;;
+  start) start ;;
+  stop) virsh shutdown "$NAME" ;;
+  kill) virsh destroy "$NAME" ;;
+  status) state ;;
+  destroy)
+    virsh destroy "$NAME" 2>/dev/null || true
+    virsh undefine "$NAME" --nvram --tpm 2>/dev/null || virsh undefine "$NAME" --nvram
+    rm -f "$DISK"
+    ;;
+  *) die "usage: xfinity-vm [create|start|stop|kill|status|destroy]" ;;
+esac
