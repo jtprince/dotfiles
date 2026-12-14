@@ -36,6 +36,8 @@ alias ipythonr="python3 -m IPython --profile=autoreload"
 
 # file system
 alias mount_wd15="gvfs-mount smb://wd15/USB_Storage"
+# Enveda MassSpec NAS (needs VPN off-site; password in macOS keychain)
+alias mount_massspec="open smb://MassSpec@172.20.2.2/MassSpec"
 
 # common spelling mistakes
 alias sl="ls"
