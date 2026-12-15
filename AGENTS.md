@@ -41,10 +41,11 @@ scripts/           One-off or infrequent scripts (not on $PATH)
 
 ## Git policy
 
-**Unless it is essential for a series of branch related commits/changes and you
-are on autopilot, do NOT EVER commit or push any code to git/github UNLESS the
-user has specifically asked for this or you have requested permission for it
-first.**
+This repo has a standing "land it" grant (see the global git write policy): commit
+finished, verified work straight to `main` and push it, without a PR. The working
+tree often holds unrelated uncommitted changes, so stage explicit paths only and
+never stash, reset or rebase over them. Run `pre-commit run --files <changed files>`
+before committing.
 
 ## Coding conventions
 
