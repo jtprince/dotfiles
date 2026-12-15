@@ -182,6 +182,7 @@ AGENT_SKILLS = [
     "markdown-github",
     "markdown-discord",
     "markdown-obsidian",
+    "markdown-facebook",
     "plain-spec",
     "quoted-response",
     "spotify-playlist",
