@@ -19,6 +19,9 @@ These rules govern chat and terminal replies. The "Mannered prose", "Patterns to
   "appears to" (observed, not committed to), "suggests" (inference from your own data),
   "indicates" (firm inference), "shows" (directly in a measurement or output). Say what the
   evidence cannot decide.
+- Wrap every file path and URL in backticks, for example `~/tmp/x.md`. The user copies them
+  by double-clicking in the terminal, and a bare path at the end of a sentence picks up the
+  period. If a path or URL cannot go in backticks, do not put punctuation directly after it.
 
 ## Mannered prose
 
