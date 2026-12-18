@@ -1,15 +1,15 @@
 [vms.john-highmem]
 reserve = true
-note = "only for jobs that need > 128 GB RAM"
+note = "only for jobs that need > 128 GB RAM or GPUs"
 
 [vms.john-gpu2]
 reserve = true
-note = "only for jobs that need > 128 GB RAM"
+note = "only for jobs that need > 128 GB RAM or GPUs"
 
 [vms.john-gpu3]
 reserve = true
-note = "only for jobs that need > 128 GB RAM"
+note = "only for jobs that need > 128 GB RAM or GPUs"
 
 [vms.john-gpu4]
 reserve = true
-note = "only for jobs that need > 128 GB RAM"
+note = "only for jobs that need > 128 GB RAM or GPUs"
