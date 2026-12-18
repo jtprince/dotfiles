@@ -1,27 +1,13 @@
 #!/usr/bin/env bash
-# Signal that the AI agent in this Kitty window needs user attention: emits
-# one bell and marks the window for a persistent visual alert (background
-# highlight), cleared automatically by agent_attention_watcher.py on focus.
+# Mark the agent in this Kitty window as "turn finished" (amber background,
+# listed by the Hammerspoon agent switcher). Used by Codex's `notify` hook in
+# config/codex/config.toml, which fires at the end of every turn. Claude Code
+# uses bin/agent-state-hook directly, which also knows when Claude is waiting
+# for an answer.
 set -euo pipefail
 
-if [[ -z "${KITTY_WINDOW_ID:-}" ]]; then
-  echo "kitty-agent-attention: not running inside a kitty window (KITTY_WINDOW_ID unset), skipping" >&2
-  exit 0
-fi
+[[ -n "${KITTY_WINDOW_ID:-}" ]] || exit 0
 
-if [[ -e /dev/tty ]]; then
-  { printf '\a' > /dev/tty; } 2>/dev/null || true
-fi
-
-msg="agent waiting in $(basename "$PWD")"
-msg=${msg//\"/}
-if command -v notify-send >/dev/null 2>&1; then
-  notify-send "Kitty agent needs attention" "$msg" 2>/dev/null || true
-elif command -v osascript >/dev/null 2>&1; then
-  osascript -e "display notification \"$msg\" with title \"Kitty agent needs attention\"" >/dev/null 2>&1 || true
-fi
-
-if ! kitty @ set-user-vars --match "id:${KITTY_WINDOW_ID}" agent_attention=1 >/dev/null 2>&1; then
-  echo "kitty-agent-attention: remote control call failed (is allow_remote_control/listen_on configured in kitty.conf?)" >&2
-  exit 1
-fi
+/usr/bin/jq -n --arg cwd "$PWD" --arg session "codex-${KITTY_WINDOW_ID}" \
+  '{hook_event_name: "Stop", session_id: $session, cwd: $cwd}' |
+  AGENT_STATE_PROC=codex agent-state-hook

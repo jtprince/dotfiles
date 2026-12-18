@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# Claude Code hook: record whether this agent is waiting for the user.
+#
+# Reads the hook JSON on stdin and writes ~/.cache/agent-state/<session_id>.json
+# (read by config/mac/hammerspoon/agents.lua for the menu bar, notifications and
+# the alt+A switcher). Inside kitty it also sets the `agent_attention` user var,
+# which config/kitty/agent_attention_watcher.py paints as the window background.
+#
+# States:
+#   input    Claude is blocked on the user: AskUserQuestion / ExitPlanMode
+#            (PreToolUse), PermissionRequest, or a permission_prompt /
+#            elicitation_dialog Notification
+#   failed   StopFailure (API error ended the turn)
+#   done     Stop (turn finished, nothing asked)
+#   working  UserPromptSubmit, or any PostToolUse while the state is input
+#            (the question was answered or the permission granted)
+# SessionEnd removes the file. Every other event (idle_prompt etc.) is ignored.
+#
+# AGENT_STATE_PROC names the agent process to record as the owner PID
+# (default: claude); kitty-agent-attention sets it to codex.
+#
+# Always exits 0: a hook failure must never block or slow the agent.
+
+set -uo pipefail
+
+state_dir="${AGENT_STATE_DIR:-$HOME/.cache/agent-state}"
+proc_name="${AGENT_STATE_PROC:-claude}"
+jq=/usr/bin/jq
+command -v "$jq" >/dev/null 2>&1 || jq=jq
+
+input=$(cat)
+
+# PostToolUse runs after every tool call. It only matters when the agent was
+# waiting (a permission was just granted), so skip jq entirely otherwise.
+id_re='"session_id"[[:space:]]*:[[:space:]]*"([^"]+)"'
+if [[ $input =~ \"hook_event_name\"[[:space:]]*:[[:space:]]*\"PostToolUse\" ]]; then
+  [[ $input =~ $id_re ]] || exit 0
+  grep -q '"state": "input"' "$state_dir/${BASH_REMATCH[1]//\//_}.json" 2>/dev/null || exit 0
+fi
+
+field() { "$jq" -r "$1 // empty" <<<"$input" 2>/dev/null; }
+
+event=$(field .hook_event_name)
+session=$(field .session_id)
+[[ -n "$event" && -n "$session" ]] || exit 0
+session=${session//\//_}
+
+message=""
+case "$event" in
+  PreToolUse)
+    case "$(field .tool_name)" in
+      AskUserQuestion) state=input; message=$(field '.tool_input.questions[0].question') ;;
+      ExitPlanMode) state=input; message="Plan ready for approval" ;;
+      *) exit 0 ;;
+    esac
+    ;;
+  PermissionRequest) state=input; message="Permission: $(field .tool_name)" ;;
+  Notification)
+    case "$(field .notification_type)" in
+      permission_prompt | elicitation_dialog) state=input; message=$(field .message) ;;
+      *) exit 0 ;;
+    esac
+    ;;
+  StopFailure) state=failed; message="Turn failed" ;;
+  Stop) state=done ;;
+  UserPromptSubmit | PostToolUse) state=working ;;
+  SessionEnd) state="" ;;
+  *) exit 0 ;;
+esac
+
+set_kitty_var() {
+  [[ -n "${KITTY_WINDOW_ID:-}" ]] || return 0
+  command -v kitty >/dev/null 2>&1 || return 0
+  local assignment="agent_attention"
+  [[ -n "$1" ]] && assignment="agent_attention=$1"
+  kitty @ set-user-vars --match "id:${KITTY_WINDOW_ID}" "$assignment" >/dev/null 2>&1 || true
+}
+
+file="$state_dir/$session.json"
+
+if [[ -z "$state" ]]; then
+  rm -f "$file"
+  set_kitty_var ""
+  exit 0
+fi
+
+mkdir -p "$state_dir"
+
+# Owner PID: the nearest ancestor whose command is $proc_name. Hammerspoon
+# prunes the file once that process is gone (e.g. killed without SessionEnd).
+owner_pid=""
+pid=$PPID
+for _ in 1 2 3 4 5 6; do
+  [[ -n "$pid" && "$pid" -gt 1 ]] || break
+  comm=$(ps -o comm= -p "$pid" 2>/dev/null) || break
+  if [[ "$(basename -- "$comm")" == "$proc_name" ]]; then
+    owner_pid=$pid
+    break
+  fi
+  pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+done
+
+# Keep the custom title and the time the current state began across events.
+prev_title="" prev_state="" prev_since=""
+if [[ -f "$file" ]]; then
+  read -r prev_state prev_since < <("$jq" -r '"\(.state // "") \(.since // "")"' "$file" 2>/dev/null)
+  prev_title=$("$jq" -r '.title // empty' "$file" 2>/dev/null)
+fi
+title=$(field .session_title)
+[[ -n "$title" ]] || title=$prev_title
+now=$(date +%s)
+since=$now
+[[ "$state" == "$prev_state" && -n "$prev_since" ]] && since=$prev_since
+cwd=$(field .cwd)
+[[ -n "$cwd" ]] || cwd=$PWD
+
+tmp="$file.tmp.$$"
+if "$jq" -n \
+  --arg state "$state" --arg message "$message" --arg cwd "$cwd" \
+  --arg project "$(basename -- "$cwd")" --arg title "$title" \
+  --arg agent "$proc_name" --arg event "$event" \
+  --arg kitty_window_id "${KITTY_WINDOW_ID:-}" \
+  --arg kitty_listen_on "${KITTY_LISTEN_ON:-}" \
+  --arg pid "$owner_pid" --argjson since "$since" --argjson updated "$now" \
+  '{state: $state, message: $message, cwd: $cwd, project: $project,
+    title: $title, agent: $agent, event: $event,
+    kitty_window_id: $kitty_window_id, kitty_listen_on: $kitty_listen_on,
+    pid: ($pid | if . == "" then null else tonumber end),
+    since: $since, updated: $updated}' >"$tmp" 2>/dev/null; then
+  mv -f "$tmp" "$file"
+else
+  rm -f "$tmp"
+fi
+
+case "$state" in
+  input | failed) set_kitty_var input ;;
+  done) set_kitty_var done ;;
+  *) set_kitty_var "" ;;
+esac
+
+# Linux has no Hammerspoon; notify directly, but only for real waits.
+if [[ "$(uname)" != Darwin && "$state" == input && "$prev_state" != input ]] &&
+  command -v notify-send >/dev/null 2>&1; then
+  notify-send "Agent needs input: $(basename -- "$cwd")" "$message" 2>/dev/null || true
+fi
+
+exit 0

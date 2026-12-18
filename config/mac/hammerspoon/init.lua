@@ -1,5 +1,6 @@
 -- Existing stuff
 require "window_drag"
+require "agents" -- agent attention: menu bar, notifications, alt+A switcher
 
 -- Modifier aliases.  Karabiner maps the keyboard's Windows key to macOS Alt.
 local alt = { "alt" }

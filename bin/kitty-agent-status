@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# List all Kitty windows currently flagged as waiting for attention.
+# List the Kitty windows (in this kitty process) that carry an agent-attention
+# state: "input" (waiting for the user) or "done" (turn finished).
 set -euo pipefail
 
 kitty @ ls | python3 -c '
@@ -8,8 +9,8 @@ import json, sys
 for os_win in json.load(sys.stdin):
     for tab in os_win.get("tabs", []):
         for win in tab.get("windows", []):
-            if win.get("user_vars", {}).get("agent_attention") == "1":
-                win_id = win.get("id")
-                title = win.get("title", "")
-                print(f"id:{win_id}\t{title}")
+            state = win.get("user_vars", {}).get("agent_attention")
+            if state:
+                win_id, title = win.get("id"), win.get("title", "")
+                print(f"id:{win_id}\t{state}\t{title}")
 '

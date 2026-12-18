@@ -5,10 +5,12 @@
   "hooks": {
     "Notification": [
       {
+        "matcher": "permission_prompt|elicitation_dialog",
         "hooks": [
           {
             "type": "command",
-            "command": "kitty-agent-attention"
+            "command": "agent-state-hook",
+            "timeout": 5
           }
         ]
       },
@@ -27,6 +29,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "agent-state-hook",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "c='/Applications/Keepresso.app/Contents/Helpers/keepresso'; [ -x \"$c\" ] || c=/Applications/Keepresso.app/Contents/Helpers/keepresso; \"$c\" agent-hook PermissionRequest; : # __keepresso_hook",
             "timeout": 5
           }
@@ -39,6 +50,16 @@
         "hooks": [
           {
             "type": "command",
+            "command": "agent-state-hook",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
             "command": "c='/Applications/Keepresso.app/Contents/Helpers/keepresso'; [ -x \"$c\" ] || c=/Applications/Keepresso.app/Contents/Helpers/keepresso; \"$c\" agent-hook PostToolUse; : # __keepresso_hook",
             "timeout": 5
           }
@@ -46,6 +67,16 @@
       }
     ],
     "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion|ExitPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "agent-state-hook",
+            "timeout": 5
+          }
+        ]
+      },
       {
         "matcher": "Bash",
         "hooks": [
@@ -67,6 +98,15 @@
       }
     ],
     "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "agent-state-hook",
+            "timeout": 5
+          }
+        ]
+      },
       {
         "hooks": [
           {
@@ -101,7 +141,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "kitty-agent-attention"
+            "command": "agent-state-hook",
+            "timeout": 5
           }
         ]
       },
@@ -120,6 +161,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "agent-state-hook",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "c='/Applications/Keepresso.app/Contents/Helpers/keepresso'; [ -x \"$c\" ] || c=/Applications/Keepresso.app/Contents/Helpers/keepresso; \"$c\" agent-hook StopFailure; : # __keepresso_hook",
             "timeout": 5
           }
@@ -127,6 +177,15 @@
       }
     ],
     "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "agent-state-hook",
+            "timeout": 5
+          }
+        ]
+      },
       {
         "hooks": [
           {
